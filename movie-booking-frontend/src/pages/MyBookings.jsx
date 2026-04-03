@@ -9,7 +9,7 @@ function MyBookings() {
 
   useEffect(() => {
 
-    API.get("/bookings/my")
+    API.get("/my-bookings/")
       .then(res => {
         setBookings(res.data);
         setLoading(false);

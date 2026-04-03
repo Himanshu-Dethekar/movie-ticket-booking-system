@@ -13,8 +13,14 @@ from .serializers import (
     MovieSerializer,
     ShowSerializer,
     BookingSerializer,
-    SeatSerializer
+    SeatSerializer,
+    MyTokenObtainPairSerializer,
+    UserSerializer
 )
+from rest_framework_simplejwt.views import TokenObtainPairView
+
+class MyTokenObtainPairView(TokenObtainPairView):
+    serializer_class = MyTokenObtainPairSerializer
 
 # ------------------------------------------------------------
 # SWAGGER SCHEMA FOR BOOKING
@@ -50,6 +56,17 @@ def signup(request):
 
 
 # ------------------------------------------------------------
+# CURRENT USER GET
+# ------------------------------------------------------------
+
+@api_view(['GET'])
+@permission_classes([IsAuthenticated])
+def current_user(request):
+    serializer = UserSerializer(request.user)
+    return Response(serializer.data)
+
+
+# ------------------------------------------------------------
 # LIST MOVIES
 # ------------------------------------------------------------
 
@@ -67,8 +84,20 @@ def list_movies(request):
 
 @api_view(['GET'])
 @permission_classes([AllowAny])
-def movie_shows(request, id):
-    shows = Show.objects.filter(movie_id=id)
+def movie_detail(request, movie_id):
+    movie = get_object_or_404(Movie, id=movie_id)
+    serializer = MovieSerializer(movie)
+    return Response(serializer.data)
+
+@api_view(['GET'])
+@permission_classes([AllowAny])
+def movie_shows(request, movie_id):
+    city = request.GET.get('city')
+    shows = Show.objects.filter(movie_id=movie_id)
+
+    if city:
+        shows = shows.filter(screen__city__iexact=city)
+
     serializer = ShowSerializer(shows, many=True)
     return Response(serializer.data)
 
@@ -164,8 +193,7 @@ def cancel_booking(request, id):
         )
 
     with transaction.atomic():
-        # Release seats
-        booking.seats.update(is_booked=False)
+        # Seat availability is computed via bookings; deleting the booking is enough.
         booking.delete()
 
     return Response(
