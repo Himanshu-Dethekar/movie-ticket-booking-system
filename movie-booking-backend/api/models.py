@@ -10,6 +10,14 @@ class Movie(models.Model):
     title = models.CharField(max_length=255)
     description = models.TextField()
     duration_minutes = models.PositiveIntegerField()
+    poster = models.URLField(blank=True)
+    backdrop = models.URLField(blank=True)
+    genre = models.CharField(max_length=100, default="Action/Drama")
+    language = models.CharField(max_length=50, default="English")
+    rating = models.FloatField(default=0.0)
+    votes = models.IntegerField(default=0)
+    release_date = models.DateField(null=True, blank=True)
+    age_rating = models.CharField(max_length=10, default="UA")
 
     def __str__(self):
         return self.title
@@ -20,9 +28,10 @@ class Movie(models.Model):
 # ------------------------------------------------------------
 class Screen(models.Model):
     name = models.CharField(max_length=100)
+    city = models.CharField(max_length=100, default="Nagpur")
 
     def __str__(self):
-        return self.name
+        return f"{self.name} - {self.city}"
 
 
 # ------------------------------------------------------------

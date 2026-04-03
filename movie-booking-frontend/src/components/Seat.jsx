@@ -1,7 +1,9 @@
 import { Button } from "@mui/material";
 
 function Seat({ seat, selected, toggleSeat }) {
-  const isAvailable = seat.status === "available";
+  // Backend provides `is_booked`; treat anything truthy as booked.
+  const isBooked = Boolean(seat?.is_booked);
+  const isAvailable = !isBooked;
   const isSelected = selected.includes(seat.id);
 
   return (

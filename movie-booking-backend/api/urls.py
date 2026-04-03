@@ -1,19 +1,20 @@
 from django.urls import path
-from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
+from rest_framework_simplejwt.views import TokenRefreshView
 from . import views
-from .views import show_seats
-
+from .views import show_seats, MyTokenObtainPairView
 
 
 urlpatterns = [
     # Auth
     path('signup/', views.signup),
-    path('login/', TokenObtainPairView.as_view()),
+    path('login/', MyTokenObtainPairView.as_view()),
     path('token/refresh/', TokenRefreshView.as_view()),
+    path('me/', views.current_user),
 
     # Movies
     path('movies/', views.list_movies),
-    path('movies/<int:id>/shows/', views.movie_shows),
+    path('movies/<int:movie_id>/', views.movie_detail, name='movie_detail'),
+    path('movies/<int:movie_id>/shows/', views.movie_shows, name='movie_shows'),
 
     # Seats
     path('shows/<int:show_id>/seats/', views.show_seats),

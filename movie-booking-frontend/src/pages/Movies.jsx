@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Grid, Box, Typography, CircularProgress } from "@mui/material";
+import { Grid, Box, Typography, CircularProgress, Container } from "@mui/material";
 import API from "../api/axios";
 import MovieCard from "../components/MovieCard";
 
@@ -10,7 +10,7 @@ function Movies() {
 
   useEffect(() => {
 
-    API.get("/movies")
+    API.get("/movies/")
       .then(res => {
         setMovies(res.data);
         setLoading(false);
@@ -30,7 +30,7 @@ function Movies() {
   }
 
   return (
-    <Box>
+    <Container maxWidth="lg" sx={{ py: 4 }}>
       <Typography variant="h4" sx={{ mb: 4 }}>
         Now Showing
       </Typography>
@@ -50,7 +50,7 @@ function Movies() {
 
         </Grid>
       )}
-    </Box>
+    </Container>
   );
 }
 

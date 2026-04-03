@@ -13,10 +13,10 @@ function Seats() {
 
   useEffect(() => {
 
-    API.get(`/shows/${showId}/seats`)
+    API.get(`/shows/${showId}/seats/`)
       .then(res => setSeats(res.data));
 
-  }, []);
+  }, [showId]);
 
   const toggleSeat = (id) => {
 
@@ -34,7 +34,7 @@ function Seats() {
       return;
     }
 
-    await API.post(`/shows/${showId}/book`, {
+    await API.post(`/shows/${showId}/book/`, {
       seat_ids: selected
     });
 

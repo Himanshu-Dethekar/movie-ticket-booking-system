@@ -1,22 +1,30 @@
-import { useState } from "react";
-import { Box, Card, TextField, Button, Typography } from "@mui/material";
+import { useState, useContext } from "react";
+import { Box, Card, TextField, Button, Typography, Alert } from "@mui/material";
 import API from "../api/axios";
+import { useNavigate, useLocation } from "react-router-dom";
+import { AuthContext } from "../context/AuthContext";
 
 function Login() {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const { loginContext } = useContext(AuthContext);
   const [data, setData] = useState({
-    username: "",
+    username: "", // This will hold either email or username
     password: "",
   });
+  const [error, setError] = useState("");
 
   const login = async () => {
+    setError("");
     try {
-      const res = await API.post("/auth/login", data);
+      const res = await API.post("/login/", data);
 
-      localStorage.setItem("token", res.data.access);
+      loginContext(res.data.user, res.data.access, res.data.refresh);
 
-      alert("Login success");
+      const origin = location.state?.from?.pathname || "/";
+      navigate(origin, { replace: true });
     } catch (err) {
-      alert("Invalid credentials");
+      setError("Invalid email/username or password.");
     }
   };
 
@@ -27,9 +35,11 @@ function Login() {
           Login
         </Typography>
 
+        {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
+
         <TextField
           fullWidth
-          label="Username"
+          label="Email or Username"
           variant="outlined"
           margin="normal"
           value={data.username}
