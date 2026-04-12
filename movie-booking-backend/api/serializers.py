@@ -64,9 +64,18 @@ class ShowSerializer(serializers.ModelSerializer):
 
 
 class BookingSerializer(serializers.ModelSerializer):
+    movie_title = serializers.CharField(source='show.movie.title', read_only=True)
+    screen_name = serializers.CharField(source='show.screen.name', read_only=True)
+    city = serializers.CharField(source='show.screen.city', read_only=True)
+    show_time = serializers.DateTimeField(source='show.show_time', read_only=True)
+    seats_details = serializers.SerializerMethodField()
+
     class Meta:
         model = Booking
-        fields = '__all__'
+        fields = ['id', 'movie_title', 'screen_name', 'city', 'show_time', 'seats_details', 'booked_at', 'show']
+
+    def get_seats_details(self, obj):
+        return [{"id": seat.id, "row": seat.row, "number": seat.number} for seat in obj.seats.all()]
 
 class SeatSerializer(serializers.ModelSerializer):
     is_booked = serializers.SerializerMethodField()
